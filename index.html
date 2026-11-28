@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a0612">
+<title>Flirt Party — Касса</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: быстрая касса на входе ночной вечеринки — крупно, однозначно, одной рукой
+IDEA: браслет-касса фейс-контроля: банк сверху как табло, две кнопки-«билета» на каждого
+PICTURE: табло банка + две карточки (Парень / Девушка) с ценами текущего тарифа
+COLOUR and TYPE: винная ночь #1a0612, розовый #ff4f8b, голубой #59c8ff; Unbounded для цифр, Manrope для текста
+LAYOUT: липкое табло сверху, карточки на всю ширину, ниже счётчики и журнал; меню действий внизу
+*/
+:root{color-scheme:dark;--bg:#1a0612;--bg2:#260a1b;--card:#2f0e22;--line:#4a1a37;--ink:#fff3f8;--mute:#c9a3b6;--pink:#ff4f8b;--blue:#59c8ff;--gold:#ffd166;--bad:#ff5a5a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip}
+body{padding-bottom:calc(24px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#2b0a1e,#1a0612);padding:calc(10px + env(safe-area-inset-top)) 16px 14px;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font:700 14px Unbounded,sans-serif;color:var(--pink)}
+.clock{font:600 14px Manrope;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.reset{background:transparent;border:1px solid var(--line);color:var(--mute);border-radius:10px;padding:0 12px;height:36px;font-size:13px;font-weight:700}
+.bank{margin-top:8px;text-align:center}
+.bank small{display:block;color:var(--mute);font-size:13px;font-weight:700}
+.bank b{display:block;font:700 clamp(44px,14vw,68px)/1.05 Unbounded,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bank b span{font-size:.4em;color:var(--pink);margin-left:6px}
+.bank.bump b{animation:bump .35s ease}
+@keyframes bump{40%{transform:scale(1.06);color:var(--gold)}}
+.tariff{margin:10px auto 0;display:flex;justify-content:center}
+.pill{font-size:13px;font-weight:800;padding:6px 12px;border-radius:99px;background:#3b1029;color:var(--gold)}
+.pill.late{background:#46161a;color:#ffb3b3}
+main{padding:14px 14px 0;max-width:560px;margin:0 auto}
+.card{background:var(--card);border-radius:20px;padding:14px;margin-bottom:12px;border:1px solid var(--line)}
+.card h2{margin:0 0 10px;font:700 18px Unbounded,sans-serif;display:flex;justify-content:space-between;align-items:baseline}
+.card h2 em{font:700 14px Manrope;font-style:normal;color:var(--mute)}
+.m h2{color:var(--blue)}.f h2{color:var(--pink)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{min-height:84px;border-radius:16px;padding:10px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;font-weight:800;font-size:15px;transition:transform .08s}
+.btn:active{transform:scale(.96)}
+.btn i{font:700 22px Unbounded,sans-serif;font-style:normal;white-space:nowrap}
+.m .btn{background:#15364d;color:#e6f6ff}.m .btn.alt{background:#1f4c6b}
+.f .btn{background:#5a1534;color:#ffe9f1}.f .btn.alt{background:#7a1d47}
+.btn.wide{grid-column:1/-1}
+.btn:disabled{opacity:.35;filter:grayscale(.7);cursor:not-allowed}
+.btn .no{font-size:12px;font-weight:700;color:#ffb3b3}
+.free{display:flex;gap:8px;margin-top:10px}
+.free button{flex:1;height:48px;border-radius:12px;background:transparent;border:1px dashed var(--line);color:var(--mute);font-size:13px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{background:var(--bg2);border-radius:14px;padding:10px 12px}
+.stat small{color:var(--mute);font-size:13px;font-weight:700;display:block}
+.stat b{font:700 24px Unbounded,sans-serif;font-variant-numeric:tabular-nums}
+.stat.all{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+.sec{font:700 14px Unbounded,sans-serif;color:var(--mute);margin:4px 2px 10px;display:flex;justify-content:space-between;align-items:center}
+.undo{background:#3b1029;color:var(--ink);height:36px;border-radius:10px;padding:0 12px;font-size:13px;font-weight:800}
+.undo:disabled{opacity:.35}
+.log{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
+.log li{display:flex;justify-content:space-between;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.log li span:last-child{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.log .t{color:var(--mute);font-variant-numeric:tabular-nums;margin-right:8px}
+.empty{color:var(--mute);font-size:14px;padding:6px 2px}
+.end{width:100%;height:56px;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:800;font-size:16px;margin:6px 0 10px}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(10,2,7,.8);display:none;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.ov.on{display:flex}
+.dlg{background:#2a0b1d;border:1px solid var(--line);border-radius:22px;padding:20px;width:100%;max-width:480px;max-height:90vh;overflow:auto}
+.dlg .step{font-size:13px;font-weight:800;color:var(--gold)}
+.dlg h3{margin:6px 0 8px;font:700 20px/1.2 Unbounded,sans-serif}
+.dlg p{margin:0 0 16px;color:var(--mute)}
+.dlg .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dlg .acts button{height:52px;border-radius:14px;font-weight:800}
+.ghost{background:#3b1029}.danger{background:var(--bad);color:#fff}.ok{background:var(--pink);color:#fff}
+.rep{background:var(--bg2);border-radius:14px;padding:12px;margin-bottom:14px;font-size:14px}
+.rep div{display:flex;justify-content:space-between;padding:4px 0;gap:10px}
+.rep div b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rep .big{font-size:18px;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:800;z-index:30;transition:transform .25s;white-space:nowrap}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.closed{background:#46161a;color:#ffd0d0;border-radius:14px;padding:12px;text-align:center;font-weight:800;margin-bottom:12px;display:none}
+@media(prefers-reduced-motion:reduce){.bank.bump b{animation:none}.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <div class="brand">FLIRT PARTY</div>
+    <div class="clock" id="clock">--:--:--</div>
+    <button class="reset" id="resetBtn" aria-label="Обнулить">Обнулить</button>
+  </div>
+  <div class="bank" id="bankBox"><small>Банк</small><b id="bank">0<span>MDL</span></b></div>
+  <div class="tariff"><span class="pill" id="pill">До 00:00 · приглашения действуют</span></div>
+</header>
+
+<main>
+  <div class="closed" id="closed">Сеанс завершён. Нажмите «Новый сеанс» внизу.</div>
+
+  <section class="card m">
+    <h2>Парень <em id="mCount">0</em></h2>
+    <div class="btns" id="mBtns"></div>
+    <div class="free"><button data-free="m" data-ft="sg">Special guest</button><button data-free="m" data-ft="h">Первые 30 мин</button></div>
+  </section>
+
+  <section class="card f">
+    <h2>Девушка <em id="fCount">0</em></h2>
+    <div class="btns" id="fBtns"></div>
+    <div class="free"><button data-free="f" data-ft="sg">Special guest</button><button data-free="f" data-ft="h">Первые 30 мин</button></div>
+  </section>
+
+  <section class="card">
+    <div class="stats">
+      <div class="stat all"><small>Всего зашло людей</small><b id="sAll">0</b></div>
+      <div class="stat"><small>Парней</small><b id="sM">0</b></div>
+      <div class="stat"><small>Девушек</small><b id="sF">0</b></div>
+      <div class="stat"><small>С приглашением</small><b id="sInv">0</b></div>
+      <div class="stat"><small>Бесплатно всего</small><b id="sFree">0</b></div>
+      <div class="stat"><small>Special guests</small><b id="sSg">0</b></div>
+      <div class="stat"><small>Первые 30 минут</small><b id="sH">0</b></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sec">Журнал входов <button class="undo" id="undoBtn">Отменить последний</button></div>
+    <ul class="log" id="log"></ul>
+  </section>
+
+  <button class="end" id="endBtn">Завершить сеанс</button>
+
+</main>
+
+<div class="ov" id="ov"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const KEY='flirt_kassa_v1';
+const TZ='Europe/Chisinau';
+const PRICE={m:{inv:150,no:200,late:200},f:{inv:50,no:100,late:100}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let S=load();
+
+function fresh(){return{started:Date.now(),ended:null,entries:[]}}
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.entries))return v}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+const fmtT=new Intl.DateTimeFormat('ru-RU',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const fmtD=new Intl.DateTimeFormat('ru-RU',{timeZone:TZ,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const hourCH=()=>+new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',hourCycle:'h23'}).format(new Date());
+const isLate=()=>hourCH()<12;
+
+function totals(){
+  const t={bank:0,m:0,f:0,inv:0,free:0,sg:0,h:0};
+  for(const e of S.entries){t.bank+=e.p;t[e.g]++;if(e.inv)t.inv++;if(e.free){t.free++;t[e.ft==='h'?'h':'sg']++}}
+  t.all=t.m+t.f;return t;
+}
+
+function renderBtns(){
+  const late=isLate(),off=!!S.ended;
+  for(const g of['m','f']){
+    const P=PRICE[g];
+    $(g+'Btns').innerHTML=late
+      ? `<button class="btn" data-g="${g}" data-k="inv" disabled>С приглашением<span class="no">после 00:00 не действует</span></button>
+         <button class="btn alt" data-g="${g}" data-k="late" ${off?'disabled':''}>Вход<i>${P.late} MDL</i></button>`
+      : `<button class="btn" data-g="${g}" data-k="inv" ${off?'disabled':''}>С приглашением<i>${P.inv} MDL</i></button>
+         <button class="btn alt" data-g="${g}" data-k="no" ${off?'disabled':''}>Без приглашения<i>${P.no} MDL</i></button>`;
+  }
+  const pill=$('pill');
+  pill.textContent=late?'После 00:00 · фикс. цена, без приглашений':'До 00:00 · приглашения действуют';
+  pill.classList.toggle('late',late);
+  document.querySelectorAll('[data-free]').forEach(b=>b.disabled=off);
+}
+let lastLate=null;
+
+function render(){
+  const t=totals();
+  $('bank').innerHTML=t.bank.toLocaleString('ru-RU')+'<span>MDL</span>';
+  $('mCount').textContent=t.m;$('fCount').textContent=t.f;
+  $('sAll').textContent=t.all;$('sM').textContent=t.m;$('sF').textContent=t.f;$('sInv').textContent=t.inv;$('sFree').textContent=t.free;$('sSg').textContent=t.sg;$('sH').textContent=t.h;
+  const L=S.entries.slice().reverse();
+  $('log').innerHTML=L.length?L.map(e=>`<li><span><span class="t">${esc(fmtT.format(e.t).slice(0,5))}</span>${e.g==='m'?'Парень':'Девушка'} · ${e.free?(e.ft==='h'?'первые 30 мин':'special guest'):e.inv?'с приглашением':e.late?'после 00:00':'без приглашения'}</span><span>${e.p?'+'+e.p:'0'}</span></li>`).join(''):'<li class="empty">Пока никто не зашёл</li>';
+  $('undoBtn').disabled=!S.entries.length||!!S.ended;
+  $('closed').style.display=S.ended?'block':'none';
+  $('endBtn').textContent=S.ended?'Новый сеанс':'Завершить сеанс';
+  renderBtns();lastLate=isLate();
+}
+
+function add(g,k,ft){
+  if(S.ended)return;
+  const late=isLate();
+  if(k==='inv'&&late){toast('После 00:00 приглашения не действуют');render();return}
+  if(k==='no'&&late)k='late';
+  if(k==='late'&&!late)k='no';
+  const e={t:Date.now(),g,inv:k==='inv',late:k==='late',free:k==='free',ft:k==='free'?ft:undefined,p:k==='free'?0:PRICE[g][k]};
+  S.entries.push(e);save();render();
+  const b=$('bankBox');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');
+  toast(`${g==='m'?'Парень':'Девушка'} ${e.p?'+'+e.p+' MDL':(ft==='h'?'— первые 30 мин':'— special guest')}`);
+  try{navigator.vibrate&&navigator.vibrate(30)}catch(err){}
+}
+
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.g)add(b.dataset.g,b.dataset.k);
+  else if(b.dataset.free)add(b.dataset.free,'free',b.dataset.ft);
+});
+
+let tt;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1400)}
+
+/* диалоги */
+function dialog({step='',title,text='',html='',yes='Да',no='Отмена',kind='ok',onYes,onNo}){
+  $('dlg').innerHTML=`${step?`<div class="step">${step}</div>`:''}<h3>${title}</h3>${text?`<p>${text}</p>`:''}${html}<div class="acts"><button class="ghost" id="dNo">${no}</button><button class="${kind}" id="dYes">${yes}</button></div>`;
+  $('ov').classList.add('on');
+  $('dNo').onclick=()=>{close();onNo&&onNo()};
+  $('dYes').onclick=()=>{close();onYes&&onYes()};
+}
+function close(){$('ov').classList.remove('on')}
+
+$('resetBtn').onclick=()=>{
+  const t=totals();
+  dialog({step:'Шаг 1 из 3',title:'Обнулить кассу?',text:'Банк и все входы будут удалены.',yes:'Да, обнулить',kind:'danger',onYes:()=>
+  dialog({step:'Шаг 2 из 3',title:'Вы точно уверены?',text:`Будет стёрто: банк ${t.bank} MDL и ${t.all} входов.`,yes:'Да, уверен',kind:'danger',onYes:()=>
+  dialog({step:'Шаг 3 из 3',title:'Последнее подтверждение',text:'Отменить это действие будет нельзя.',yes:'ОБНУЛИТЬ',no:'Не обнулять',kind:'danger',onYes:()=>{
+    S=fresh();save();render();toast('Касса обнулена');
+  }})})});
+};
+
+$('undoBtn').onclick=()=>{
+  const e=S.entries[S.entries.length-1];if(!e)return;
+  dialog({title:'Отменить последний вход?',text:`${e.g==='m'?'Парень':'Девушка'}, ${e.p} MDL — будет убран из банка.`,yes:'Отменить вход',onYes:()=>{S.entries.pop();save();render();toast('Последний вход отменён')}});
+};
+
+function reportHTML(){
+  const t=totals(),c=k=>S.entries.filter(k);
+  const sum=a=>a.reduce((s,e)=>s+e.p,0);
+  const r=[
+    ['Начало',fmtD.format(S.started)],['Конец',S.ended?fmtD.format(S.ended):'—'],
+    ['Парни с приглашением',c(e=>e.g==='m'&&e.inv).length+' · '+sum(c(e=>e.g==='m'&&e.inv))+' MDL'],
+    ['Парни без приглашения',c(e=>e.g==='m'&&!e.inv&&!e.late&&!e.free).length+' · '+sum(c(e=>e.g==='m'&&!e.inv&&!e.late&&!e.free))+' MDL'],
+    ['Парни после 00:00',c(e=>e.g==='m'&&e.late).length+' · '+sum(c(e=>e.g==='m'&&e.late))+' MDL'],
+    ['Девушки с приглашением',c(e=>e.g==='f'&&e.inv).length+' · '+sum(c(e=>e.g==='f'&&e.inv))+' MDL'],
+    ['Девушки без приглашения',c(e=>e.g==='f'&&!e.inv&&!e.late&&!e.free).length+' · '+sum(c(e=>e.g==='f'&&!e.inv&&!e.late&&!e.free))+' MDL'],
+    ['Девушки после 00:00',c(e=>e.g==='f'&&e.late).length+' · '+sum(c(e=>e.g==='f'&&e.late))+' MDL'],
+    ['Special guests',t.sg+' (парней '+c(e=>e.free&&e.ft!=='h'&&e.g==='m').length+', девушек '+c(e=>e.free&&e.ft!=='h'&&e.g==='f').length+')'],
+    ['Первые 30 минут',t.h+' (парней '+c(e=>e.free&&e.ft==='h'&&e.g==='m').length+', девушек '+c(e=>e.free&&e.ft==='h'&&e.g==='f').length+')'],
+    ['Бесплатно всего',t.free],['Всего людей',t.all+' (парней '+t.m+', девушек '+t.f+')']
+  ];
+  const text='FLIRT PARTY — отчёт\n'+r.map(x=>x[0]+': '+x[1]).join('\n')+'\nБАНК: '+t.bank+' MDL';
+  return{html:'<div class="rep">'+r.map(x=>`<div><span>${x[0]}</span><b>${esc(x[1])}</b></div>`).join('')+`<div class="big"><span>Банк</span><b>${t.bank} MDL</b></div></div>`,text};
+}
+function showReport(){
+  const R=reportHTML();
+  dialog({title:'Отчёт за сеанс',html:R.html,no:'Закрыть',yes:'Скопировать',onYes:()=>{
+    try{navigator.clipboard.writeText(R.text).then(()=>toast('Отчёт скопирован'),()=>toast('Не удалось скопировать'))}catch(e){toast('Не удалось скопировать')}
+  }});
+}
+
+$('endBtn').onclick=()=>{
+  if(S.ended){
+    dialog({title:'Начать новый сеанс?',text:'Прошлый отчёт будет удалён, банк станет 0.',html:'',yes:'Посмотреть отчёт',no:'Новый сеанс',kind:'ok',
+      onYes:showReport,onNo:()=>dialog({title:'Точно начать заново?',text:'Банк обнулится.',yes:'Начать',kind:'danger',onYes:()=>{S=fresh();save();render();toast('Новый сеанс начат')}})});
+    return;
+  }
+  dialog({title:'Завершить сеанс?',text:'Кнопки входа заблокируются, будет показан итоговый отчёт. Данные сохранятся.',yes:'Завершить',onYes:()=>{
+    S.ended=Date.now();save();render();showReport();
+  }});
+};
+
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
+
+function tick(){$('clock').textContent=fmtT.format(new Date());if(isLate()!==lastLate)renderBtns(),lastLate=isLate()}
+setInterval(tick,1000);tick();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{S=load();render()}});
+window.addEventListener('pagehide',save);
+render();
+}
+</script>
+</body>
+</html>
